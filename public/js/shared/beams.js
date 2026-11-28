@@ -268,11 +268,8 @@ export function makeRandom(seed) {
 
 export class Hazards {
   // seed 를 주면 재현 가능한 순서로 전기선이 나온다 (1v1 용).
-  // mods: 솔로 난이도 조절 { warnMul, speedMul, maxLiveAdd, volleyAdd } (하드코어 모드).
-  //       없으면 기본값 — 1v1 은 항상 mods 없이 만들어 규칙이 서버와 똑같다.
-  constructor(seed, mods = {}) {
+  constructor(seed) {
     this.seed = seed;
-    this.mods = mods || {};
     this.pool = [];
     this.active = [];
     this.reset();
@@ -315,14 +312,13 @@ export class Hazards {
     return lerp(cur[key], next[key], k);
   }
 
-  speedMul(elapsed) { return this.ramped(elapsed, 'speed') * (this.mods.speedMul ?? 1); }
+  speedMul(elapsed) { return this.ramped(elapsed, 'speed'); }
   spawnInterval(elapsed) { return this.ramped(elapsed, 'interval'); }
 
   // 이건 계단이다. 스테이지가 바뀌는 순간 확 달라지는 게 체감이 크다.
-  // 하드코어는 maxLiveAdd/volleyAdd 로 동시에 나오는 전기선을 늘린다.
-  maxLive(elapsed) { return STAGES[this.stageIndex(elapsed)].maxLive + (this.mods.maxLiveAdd ?? 0); }
+  maxLive(elapsed) { return STAGES[this.stageIndex(elapsed)].maxLive; }
   arms(elapsed) { return STAGES[this.stageIndex(elapsed)].arms; }
-  volley(elapsed) { return (STAGES[this.stageIndex(elapsed)].volley ?? 1) + (this.mods.volleyAdd ?? 0); }
+  volley(elapsed) { return STAGES[this.stageIndex(elapsed)].volley ?? 1; }
 
   // 이번 가로 훑기를 몇 줄로 낼지. 스테이지가 허용할 때만 가끔 여러 줄.
   volleyCount(elapsed) {
@@ -364,8 +360,7 @@ export class Hazards {
     for (const spec of specs) {
       const beam = this.take();
       beam.launch(spec);
-      // 하드코어: 예열(노란 경고) 시간을 짧게 — 반응 시간이 촉박해진다.
-      beam.warnTime = BEAM.warnTime * (this.mods.warnMul ?? 1);
+      beam.warnTime = BEAM.warnTime;
       this.active.push(beam);
     }
     return kind;

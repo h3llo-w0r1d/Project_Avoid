@@ -4,7 +4,6 @@ import { startOrientationManager } from './orientation.js';
 import { Player } from './player.js';
 import { Hazards } from './hazards.js';
 import { BotAI, BOT_TIERS, saveChanceAt, doomAt } from './bot-ai.js';
-import { FloorHoles } from './floor-holes.js';
 import { Coins } from './coins.js';
 import { wallet } from './wallet.js';
 import { Input } from './input.js';
@@ -30,10 +29,6 @@ import { SafeZone, Pads } from './challenge-extras.js';
 import { drawPylon } from './pylon-art.js';
 import { applyStatic, onLangChange, t } from './i18n.js';
 import { floorGoal, zoneName } from './challenge-text.js';
-
-// 하드코어 모드 난이도. 1) 1단 점프만 2) 예열 25% 단축 3) 빔 20% 빠름
-// 6) 동시 전기선 +1·가로볼리 +1. (무대 축소·시야 제한 등은 나중에 추가)
-const HARDCORE_MODS = { warnMul: 0.75, speedMul: 1.2, maxLiveAdd: 1, volleyAdd: 1 };
 
 // 랭킹 모드(네 갈래)와 랭킹 탭 이름을 서로 오간다.
 function runModeOf(hardcore, voice) {
@@ -336,7 +331,6 @@ rival.blob.visible = false;
 rival.halo.visible = false;
 
 const hazards = new Hazards(scene);
-const floorHoles = new FloorHoles(scene);   // 하드코어: 부채꼴 감전 지대(시드 기반)
 // 이번 판에 먹은 코인 수. 판 중엔 지갑에 바로 넣지 않고 여기 모아 뒀다가,
 // 판이 끝날 때 정산한다(10초 넘게 버텨야 인정 — 먹고 바로 죽는 악용 방지).
 // startGame 에서 0으로.
@@ -1169,12 +1163,10 @@ function startGame() {
   state.botAI = null;      // 봇전·도전모드 흔적을 지운다(일반 판)
   // 하드코어 여부는 타이틀 토글에서 읽는다. 다시 시작해도 같은 모드로 이어진다.
   state.hardcore = ui.isHardcore();
-  // 이번 판의 씨앗. 전기선·감전지대를 이 씨앗으로 돌려 다시보기가 그대로 재현된다.
+  // 이번 판의 씨앗. 전기선을 이 씨앗으로 돌려 다시보기가 그대로 재현된다.
   const seed = (Math.random() * 2 ** 31) | 0;
-  // 1) 1단 점프만 (하드코어) / 평소 2단.  2·3·6) 빔 난이도는 hazards 로.
+  // 하드코어는 1단 점프만 다르다. 맵 사라짐·난이도 증가는 뺐다.
   player.body.maxJumps = state.hardcore ? 1 : PLAYER.maxJumps;
-  hazards.setMods(state.hardcore ? HARDCORE_MODS : null);
-  floorHoles.setActive(state.hardcore, seed);   // 하드코어: 감전 지대(시드 기반)
   // 소리 질러 점프가 켜져 있으면 마이크를 준비한다(키·터치 점프도 그대로 된다).
   if (voiceOn && !voiceJump.on) voiceJump.open().catch(() => {});
   state.paused = false;
@@ -1614,8 +1606,6 @@ function startBotMatch(tier) {
   state.hardcore = false;
   state.voice = false;
   player.body.maxJumps = PLAYER.maxJumps;
-  hazards.setMods(null);
-  floorHoles.setActive(false);
   versus.hide(); pause.hide();
   state.paused = false;
   audio.unlock();
@@ -1812,7 +1802,6 @@ function goHome() {
   audio.playMusic('homeMusic');
   versus.hide();
   voiceMeter.hide();
-  floorHoles.setActive(false);
   coins.setActive(false);
   clearChallengeGear();
   setArenaVisible(false);
@@ -1883,9 +1872,8 @@ const replayBar = (() => {
 // 렌더 없이 끝까지 한 번 돌려서 '몇 초에 죽는지'만 본다. 기록한 시간과
 // 다르면 그 기록은 재현이 어긋나는 것이다(위 startReplay 의 주석 참고).
 // 실제 재생과 같은 객체를 쓰므로, 끝나면 부른 쪽이 다시 reset 한다.
-function dryRunReplay(frames, seed, hardcore) {
+function dryRunReplay(frames, seed) {
   hazards.reset(seed);
-  if (hardcore) floorHoles.reset(seed);
   player.reset();
   let t = 0;
   for (let i = 0; i < frames.n; i++) {
@@ -1895,10 +1883,6 @@ function dryRunReplay(frames, seed, hardcore) {
     hazards.sim.update(d, t);
     if (hazards.sim.hitTest(player.body.x, player.body.z, player.body.feetY, player.body.headY)) return t;
     if (player.body.droppedOff) return t;
-    if (hardcore) {
-      floorHoles.update(d);
-      if (floorHoles.isOpenAt(player.body.x, player.body.z)) return t;
-    }
   }
   return null;   // 끝까지 안 죽음 — 이것도 어긋난 것이다
 }
@@ -1910,8 +1894,6 @@ function startReplay(data) {
   state.mode = 'replay';
   state.hardcore = data.mode === 'hardcore' || data.mode === 'voicehard';
   player.body.maxJumps = state.hardcore ? 1 : PLAYER.maxJumps;
-  hazards.setMods(state.hardcore ? HARDCORE_MODS : null);
-  floorHoles.setActive(state.hardcore, data.seed);   // 하드코어: 감전 지대(같은 씨앗으로 재현)
   coins.setActive(false);        // 재생엔 코인 없음
   input.enabled = false;
 
@@ -1930,13 +1912,12 @@ function startReplay(data) {
   //
   // 그런 기록은 여기서 엉뚱한 데서 죽는데, 그게 진짜 그 판인 줄 알면 헷갈린다.
   // 렌더 없이 미리 한 번 돌려 보고, 기록한 시간과 다르면 알려 준다(몇 ms).
-  const check = dryRunReplay(frames, data.seed, state.hardcore);
+  const check = dryRunReplay(frames, data.seed);
   const off = check === null || Math.abs(check - total) > 0.15;
 
   setArenaVisible(true);
   hazards.reset(data.seed);
   player.reset();
-  if (state.hardcore) floorHoles.reset(data.seed);   // 미리 돌린 흔적을 지운다
   state.replay = {
     f: frames, n: frames.n, seed: data.seed, total,
     i: 0, consumed: 0, clock: 0, sim: 0,
@@ -1956,12 +1937,8 @@ function replayStepOnce(rp) {
   rp.sim += fdt;
   player.update(fdt, { move: { x: rp.f.x[i], y: rp.f.y[i] }, jumpPressed: rp.f.j[i] > 0.5 });
   hazards.update(fdt, rp.sim);
-  if (state.hardcore) floorHoles.update(fdt);   // 감전 지대(시드로 재현)
   if (hazards.hitTest(player)) { rp.ended = true; state.cause = 'zap'; return true; }
   if (player.body.droppedOff) { rp.ended = true; state.cause = 'fall'; return true; }
-  if (state.hardcore && floorHoles.isOpenAt(player.body.x, player.body.z)) {
-    rp.ended = true; state.cause = 'zap'; return true;   // 감전사
-  }
   return false;
 }
 
@@ -1970,7 +1947,6 @@ function seekReplay(targetSim) {
   const rp = state.replay;
   if (!rp) return;
   hazards.reset(rp.seed);
-  if (state.hardcore) floorHoles.reset(rp.seed);   // 감전 지대도 씨앗부터 다시 돌린다
   player.reset();
   rp.i = 0; rp.consumed = 0; rp.sim = 0; rp.ended = false; rp.deathTimer = 0;
   while (rp.i < rp.n && rp.sim < targetSim) {
@@ -2316,7 +2292,6 @@ const MIN_COIN_SECONDS = 10;
 
 async function finishGame() {
   state.phase = 'over';
-  floorHoles.setActive(false);   // 바닥 구멍 정리
   audio.stopAmbient();
   // 판이 끝났으니 긴장을 푼다. 결과 화면은 첫 화면과 같은 곡으로.
   audio.playMusic('homeMusic');
@@ -2712,7 +2687,6 @@ function frame() {
     player.update(dt, control);
     updateTrail(dt);
     hazards.update(dt, state.elapsed);
-    if (state.hardcore) floorHoles.update(dt);
     coins.update(dt, player.body.x, player.body.z);   // 코인 회전·수집 판정
 
     // 봇전: 봇도 같은 빔을 AI 로 피한다. 먼저 죽는 쪽이 진다.
@@ -2746,8 +2720,7 @@ function frame() {
       }
     }
 
-    const playerDead = hazards.hitTest(player) || player.body.droppedOff
-      || (state.hardcore && floorHoles.isOpenAt(player.body.x, player.body.z));
+    const playerDead = hazards.hitTest(player) || player.body.droppedOff;
 
     // 도전모드 규칙(점프 배급·정지 금지·안전지대·발판·코인·제한시간)을 굴린다.
     // 성패만 돌려주고, 끝내는 방법은 판 종류에 따라 아래에서 정한다.
@@ -2765,9 +2738,6 @@ function frame() {
       killPlayer('zap');
     } else if (player.body.droppedOff) {
       killPlayer('fall');
-    } else if (state.hardcore && floorHoles.isOpenAt(player.body.x, player.body.z)) {
-      // 감전 지대 안에 있으면 감전사 — 점프해도 못 피하니 다른 구역으로 이동해야 한다
-      killPlayer('zap');
     }
 
     if (ui.updateHud(state.elapsed)) audio.stageUp();

@@ -19,7 +19,7 @@ export const STRINGS = {
   'menu.char': { ko: '캐릭터', en: 'Characters' },
   'menu.tagline': { ko: '붉은 전기선에 닿으면 GAMEOVER', en: 'Touch the red current and it\'s game over' },
   'menu.hardcore': { ko: '하드코어 모드', en: 'Hardcore Mode' },
-  'menu.hardcoreHint': { ko: '2단 점프 불가능 · 맵 사라짐 및 난이도 증가', en: 'No double jump — floor vanishes and difficulty rises' },
+  'menu.hardcoreHint': { ko: '2단 점프 불가능', en: 'No double jump' },
   'menu.voiceJump': { ko: '음성 인식 점프 모드', en: 'Voice Jump Mode' },
   'menu.voiceJumpHint': { ko: '오로지 음성으로만 점프 가능', en: 'Jump using only your voice' },
   'menu.profile': { ko: '프로필', en: 'Profile' },
