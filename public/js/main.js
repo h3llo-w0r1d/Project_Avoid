@@ -421,7 +421,9 @@ const voiceMeter = (() => {
 // 마이크로 점프. 함성 시작마다 점프 신호를 넣고, 바를 반짝인다.
 const voiceJump = new VoiceJump(() => { input.jumpQueued = true; voiceMeter.flash(); });
 const VOICE_KEY = 'avoidarc.voicejump';
-let voiceOn = localStorage.getItem(VOICE_KEY) === '1';
+// 음성 인식 점프는 잠시 닫아 둔다. 예전에 켜 둔 저장값이 남아 있어도 끈 채로 시작한다.
+// 다시 열 때는 아래를 localStorage.getItem(VOICE_KEY) === '1' 로 되돌리고 index.html 의 hidden 을 지운다.
+let voiceOn = false;
 
 // 소리 질러 점프 토글(하드코어 밑). 켜면 지금 바로 마이크 권한을 물어본다.
 const voiceToggle = document.getElementById('voice-toggle');

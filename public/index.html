@@ -248,8 +248,8 @@
         <button type="button" data-board="tower" class="hidden" data-i18n="menu.tower">탑 오르기</button>
         <button type="button" data-board="plays" data-i18n="rank.tabPlays">판수</button>
         <button type="button" data-board="playtime" data-i18n="rank.tabPlaytime">누적 시간</button>
-        <button type="button" data-board="voice" data-i18n="rank.tabVoice">마이크</button>
-        <button type="button" data-board="voicehard" data-i18n="rank.tabVoiceHard">마이크·하드</button>
+        <button type="button" data-board="voice" class="hidden" data-i18n="rank.tabVoice">마이크</button>
+        <button type="button" data-board="voicehard" class="hidden" data-i18n="rank.tabVoiceHard">마이크·하드</button>
         <button type="button" data-board="wins" data-i18n="rank.tabWins">다승</button>
         <button type="button" data-board="hall" data-i18n="rank.tabHall">역대</button>
       </nav>
@@ -362,11 +362,11 @@
           <span class="hc-state">OFF</span>
         </button>
         <p class="hc-hint" data-i18n="menu.hardcoreHint">2단 점프 불가능 · 맵 사라짐 및 난이도 증가</p>
-        <button id="voice-toggle" class="hc-toggle" type="button" aria-pressed="false">
+        <button id="voice-toggle" class="hc-toggle hidden" type="button" aria-pressed="false">
           <span class="hc-label" data-i18n="menu.voiceJump">음성 인식 점프 모드</span>
           <span class="hc-state">OFF</span>
         </button>
-        <p class="hc-hint" data-i18n="menu.voiceJumpHint">오로지 음성으로만 점프 가능</p>
+        <p class="hc-hint hidden" data-i18n="menu.voiceJumpHint">오로지 음성으로만 점프 가능</p>
       </div>
 
       <!-- 홈 화면에 앱으로 추가. 폰에서만, 아직 설치 안 했을 때만 뜬다.
