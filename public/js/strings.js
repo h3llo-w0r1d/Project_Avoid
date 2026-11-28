@@ -95,7 +95,7 @@ export const STRINGS = {
   'settings.moveKeyWarn': { ko: '이동에 쓰는 키예요', en: 'That key is used for movement' },
   'settings.screen': { ko: '화면', en: 'Display' },
   'settings.lowEffects': { ko: '화면 효과 줄이기', en: 'Reduce screen effects' },
-  'settings.lowEffectsHint': { ko: '감전 번쩍임과 발자국 효과를 끕니다. (렉 걸림 감소)', en: 'Turns off shock flashes and footstep effects (reduces lag)' },
+  'settings.lowEffectsHint': { ko: '감전 번쩍임을 끕니다. (렉 걸림 감소)', en: 'Turns off shock flashes (reduces lag)' },
   'settings.resetAll': { ko: '모두 기본값으로', en: 'Reset to defaults' },
   'settings.numpad': { ko: '숫자판', en: 'Numpad' },
   'settings.loadingFile': { ko: '읽는 중…', en: 'Loading…' },
