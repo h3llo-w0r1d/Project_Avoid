@@ -371,7 +371,9 @@ function applyArena(id) {
   // 하늘은 캔버스 뒤 CSS 배경 그림이다. 스킨마다 그림을 CSS 가 고른다(style.css #stage).
   document.documentElement.dataset.arena = spec.id;
 }
-applyArena(wallet.equippedIn('arena'));
+// 상점을 닫았으니 예전에 골라 둔 스킨(설원·은하수)이 있어도 모두 기본 풀숲으로 통일한다.
+// 다시 열 때는 applyArena(wallet.equippedIn('arena')) 로 되돌린다.
+applyArena();
 
 // 발자국 효과 한 프레임. 혼자 하기·봇전·1v1 이 모두 이 한 줄만 부른다.
 // 죽고 나서까지 뿌리면 시체에서 반짝이므로 살아 있을 때만.
