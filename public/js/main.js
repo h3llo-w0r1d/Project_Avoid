@@ -899,7 +899,8 @@ const adminCoins = (() => {
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
   search.addEventListener('input', render);
 
-  return { enableAdmin() { btn.classList.remove('hidden'); } };
+  // 코인을 닫아 두는 동안 지급 버튼도 안 띄운다. 다시 열 때는 btn.classList.remove('hidden') 를 되살린다.
+  return { enableAdmin() {} };
 })();
 
 // 설정 창. 소리 크기·배경음·점프 키·화면 효과를 여기서 다룬다.
