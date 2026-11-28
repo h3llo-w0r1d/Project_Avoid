@@ -45,8 +45,8 @@ html, body {
     linear-gradient(rgba(5, 6, 15, 0.5), rgba(5, 6, 15, 0.5)),
     #1b2c3a url("img/ingame-bg.webp") center / cover no-repeat;
 }
-/* 폰은 회선 때문에 절반 폭(1/3 무게)을 준다. 기준은 타이틀 배경과 같다. */
-@media (max-width: 900px) {
+/* 폰은 회선 때문에 절반 폭(1/3 무게)을 준다. 좁은 PC 창은 터치가 아니라 원래 그림을 받는다. */
+@media (max-width: 900px) and (pointer: coarse) {
   #stage {
     background-image:
       linear-gradient(rgba(5, 6, 15, 0.5), rgba(5, 6, 15, 0.5)),
@@ -66,7 +66,7 @@ html, body {
     linear-gradient(rgba(5, 6, 15, 0.45), rgba(5, 6, 15, 0.45)),
     url("img/galaxy-bg.webp");
 }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   :root[data-arena="snow"] #stage {
     background-image:
       linear-gradient(rgba(10, 24, 48, 0.42), rgba(10, 24, 48, 0.42)),

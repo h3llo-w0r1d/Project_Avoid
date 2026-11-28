@@ -10,6 +10,7 @@ import {
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 const SOFT_DOT = makeSoftDotTexture();
+const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 // 해질녘 숲속 빈터. 게임 로직과 무관한 볼거리를 전부 여기서 만든다.
 // 붉은 전기선이 묻히지 않도록 바닥과 하늘은 채도·명도를 눌러 둔다.
@@ -17,11 +18,10 @@ const SOFT_DOT = makeSoftDotTexture();
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: window.devicePixelRatio < 2,
+    antialias: desktop || window.devicePixelRatio < 2,
     // 기본 하늘은 캔버스 뒤에 깐 CSS 그림이다(style.css #stage). 비쳐 보이게 투명으로 둔다.
     alpha: true
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -754,7 +754,10 @@ function allVisible(camera) {
 export function fitCamera(camera, renderer) {
   // 화면을 강제로 가로로 돌렸으면 폭·높이가 뒤바뀐다. view() 가 그걸 맞춰 준다.
   const { w, h } = view();
-  renderer.setSize(w, h, false);
+  // 브라우저 확대율이 바뀌면 픽셀 배율도 달라진다. 캔버스의 CSS 크기는 그대로 두고,
+  // PC에서는 작은 캐릭터 윤곽이 뭉개지지 않도록 화면 픽셀보다 조금 더 촘촘히 그린다.
+  const ratio = Math.min(window.devicePixelRatio * (desktop ? 1.25 : 1), 2);
+  renderer.setDrawingBufferSize(w, h, ratio);
 
   const aspect = w / h;
   camera.aspect = aspect;
