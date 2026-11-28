@@ -14,38 +14,12 @@
 
 export const CHARACTERS = [
   {
-    // 원래의 만드라고라 — 도형으로 조립한다. 3D 모델판(mandragora3d)과
-    // 나란히 두고 어느 쪽이 나은지 투표를 받는 중이라 둘 다 고를 수 있다.
+    // 원래의 만드라고라 — 도형으로 조립한다. 3D 모델판(mandragora3d)은 투표 끝에 뺐다.
     // 기본 캐릭터라 CHARACTERS[0] 자리를 지켜야 한다(DEFAULT_CHARACTER).
     id: 'mandragora',
     name: '만드라고라',
     unlockAt: 0,
     previewZoom: 1.18,       // 잎이 길어 작아 보여, 고르는 화면에서만 살짝 당긴다
-    body: 0xf2e6cd,
-    profile: [
-      [0.000, 0.00], [0.005, 0.18], [0.030, 0.34], [0.100, 0.48],
-      [0.220, 0.56], [0.380, 0.575], [0.560, 0.56], [0.760, 0.51],
-      [0.960, 0.44], [1.140, 0.34], [1.300, 0.21], [1.410, 0.09],
-      [1.450, 0.00]
-    ],
-    top: { kind: 'leaves', count: 5, length: 1.5, color: '#a9d477' },
-    skin: 'fiber'
-  },
-  {
-    // 같은 만드라고라를 3D 모델(.glb)로 만든 것. 모델을 못 불러오면
-    // 아래 profile 로 조립해 원래 모습으로 나온다 — 빈 화면은 안 나온다.
-    id: 'mandragora3d',
-    name: '만드라고라(new)',
-    unlockAt: 0,
-    previewZoom: 1.02,       // 모델은 잎이 짧아 덜 당겨도 된다
-    model: {
-      url: './models/mandragora.glb',
-      yaw: 0,
-      scale: 1.35,     // 가나디와 몸통 폭을 맞춘 값(히트박스는 고정이라 중요)
-      depth: 1.0,
-      yOffset: 0,
-      brighten: 0.35
-    },
     body: 0xf2e6cd,
     profile: [
       [0.000, 0.00], [0.005, 0.18], [0.030, 0.34], [0.100, 0.48],
