@@ -615,6 +615,11 @@ export const CHARACTERS = [
 
 export const DEFAULT_CHARACTER = CHARACTERS[0].id;
 
+// 지금은 많다고라까지만 연다. 그 뒤(코인·룰렛·선물 캐릭터)는 상점과 함께 닫아 둔다.
+// 정의는 그대로 둬서 1v1 상대가 예전에 고른 모습은 보이고, 다시 열 때는 이 두 줄만 지운다.
+const LAST_OPEN = CHARACTERS.findIndex((c) => c.id === 'manyra');
+for (const c of CHARACTERS.slice(LAST_OPEN + 1)) c.wip = true;
+
 // 지금 고를 수 있는 것들. 화면에도 이것만 나온다.
 export const PLAYABLE = CHARACTERS.filter((c) => !c.wip);
 
