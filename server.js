@@ -207,13 +207,6 @@ app.get('/admin', (req, res) => {
   res.sendFile(join(root, 'public', 'admin-dashboard.html'));
 });
 
-// 만드라이더는 이제 누구나 들어간다. 파일 자체는 정적 미들웨어가 내주고,
-// 여기서는 캐시만 끊는다 — 고치는 중인 게임이라 옛 파일이 남으면 곤란하다.
-app.get('/mandrider.html', (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.sendFile(join(root, 'public', 'mandrider.html'));
-});
-
 // PWA 파일. 서비스워커는 절대 오래 캐시하면 안 된다 — 브라우저가 옛 워커를
 // 계속 쓰면 업데이트가 영영 안 먹는다. 매번 확인하게 no-cache 로 준다.
 app.get('/sw.js', (req, res) => {
@@ -1120,18 +1113,11 @@ let playCountCache = { at: 0, total: 0, since: null };
 function playCountNow() {
   const now = Date.now();
   if (now - playCountCache.at > 5_000) {
-    let total = stats.totals().runs;              // 혼자 하기 + 탑 오르기
+    // 이전 서버의 누적 판수는 사용자가 지정한 값으로 이어 간다.
+    let total = 36231 + stats.totals().runs;      // 혼자 하기 + 탑 오르기
     try { total += modeLogs.bot.size; } catch { /* 표가 없으면 그냥 뺀다 */ }
     try { total += matchLog.size; } catch { /* 1v1 */ }
-    // 언제부터 센 숫자인지. 사이트를 연 날(8/7)이 아니라 '판을 세기 시작한
-    // 날' 이다 — 그 전엔 한 판 한 판을 남기지 않고 최고 기록만 저장했다.
-    // 오픈일을 적으면 그때부터의 판을 다 센 것처럼 보여 거짓말이 된다.
-    let since = playCountCache.since;
-    if (!since) {
-      try { since = db.prepare('SELECT MIN(day) d FROM daily').get()?.d ?? null; }
-      catch { since = null; }
-    }
-    playCountCache = { at: now, total, since };
+    playCountCache = { at: now, total, since: '2026-08-20' };
   }
   return { total: playCountCache.total, since: playCountCache.since };
 }
@@ -1263,85 +1249,6 @@ app.post('/api/me/wallet/merge', (req, res) => {
   res.json(users.mergeWallet(req.user.id, req.body ?? {}));
 });
 
-
-// ── 만드라이더 ──────────────────────────────────────────────────
-// 두 바퀴 완주 시간(짧을수록 위). 계정마다 최고 기록 하나만 남긴다.
-//
-// 기록이 진짜인지는 버티기와 같은 방식(lib/tickets.js)으로 본다 — 출발할 때
-// 표를 받고, 완주 기록을 올릴 때 그 표를 같이 낸다. 표를 받은 뒤 실제로 그만큼
-// 시간이 흘렀어야 통과한다. 게임 코드를 고치는 것까지는 못 막지만, 명령 한 줄로
-// 1초짜리 기록을 올리는 짓은 막는다.
-//
-// 아래 하한은 사람이 낼 수 없는 값을 거르는 안전망이다. 코스 한 바퀴가 2817,
-// 최고 속도가 58 이라 두 바퀴는 아무리 질러도 60초 밑으로 못 내려간다.
-const MANDRIDER_FLOOR_SECONDS = 60;
-const RANKED_MAP = '빌리지 손가락 하나 잘림';
-
-app.post('/api/mandrider/start', (req, res) => {
-  res.json({ ticket: runTickets.issue(clientIp(req), req.user?.id ?? null) });
-});
-
-app.post('/api/mandrider/record', (req, res) => {
-  const seconds = Number(req.body?.seconds);
-  // 죽은 판은 몇 초 만에 끝나기도 한다. 하한은 아래에서 랭킹에 오를 때만 본다.
-  const died = req.body?.died === true;
-  if (!Number.isFinite(seconds) || seconds < 0 || seconds > 3600) {
-    return res.status(400).json({ error: t(req, 'api.invalidTime') });
-  }
-  const ip = clientIp(req);
-  const check = runTickets.redeem(String(req.body?.ticket ?? ''), seconds, { ip, userId: req.user?.id ?? null });
-  if (check.error) return res.status(400).json({ error: t(req, check.error) });
-
-  // 어느 맵을 달렸는지. 관리 화면 기록에 남는다(랭킹은 지정한 맵만 받는다).
-  const rawMap = String(req.body?.map ?? '').slice(0, 40) || '알 수 없음';
-  // 무한 부스터로 달린 판. 랭킹에는 못 올라가고, 기록에는 그렇게 적어 둔다.
-  const endless = req.body?.endless === true;
-  const mapName = endless ? `${rawMap} (무한부스터)` : rawMap;
-  // 랭킹에 오르는 코스는 서버가 정한다. 브라우저가 "이건 랭킹용" 이라고 말하게
-  // 두면 짧은 코스를 달리고 서킷 기록이라 우길 수 있다.
-  // (맵 이름을 바꾸면 이 줄도 같이 바꿔야 한다 — mandrider-track.js 의 ranked 맵)
-  const ranked = rawMap === RANKED_MAP && !died && !endless;
-  // 사람이 낼 수 없는 완주 기록은 여기서 거른다(죽은 판은 볼 필요가 없다).
-  if (ranked && seconds < MANDRIDER_FLOOR_SECONDS) {
-    return res.status(400).json({ error: t(req, 'api.invalidTime') });
-  }
-  // 게스트는 이름이 없다 — 만드라이더는 이름을 따로 받지 않는다.
-  const who = req.user?.nickname ?? '게스트';
-
-  // 관리자 판은 버티기와 마찬가지로 랭킹에 안 남긴다. 화면은 그대로 뜨고,
-  // 관리 화면 기록에는 남는다 — 내가 달린 것도 봐야 하니까.
-  const admin = isAdminUser(req.user);
-  // 랭킹은 로그인한 계정만. 계정 한 줄에 최고 기록을 적는 방식이라 게스트는
-  // 다음에 들어왔을 때 그게 자기 기록인지 알 길이 없다.
-  const ms = Math.round(seconds * 1000);
-  const counts = ranked && !admin && !!req.user?.nickname;
-  const best = counts ? users.setMandriderBest(req.user.id, ms) : 0;
-
-  modeLogs.mandrider.add({ name: who, userId: req.user?.id ?? null,
-    map: mapName, seconds: Math.round(seconds * 100) / 100,
-    best: counts && ms <= best ? 1 : 0, died: died ? 1 : 0 });
-  if (counts) {
-    plays.add({ name: who, seconds: Math.round(seconds * 100) / 100, userId: req.user.id,
-      mobile: isMobile(req.get('user-agent')), mode: 'mandrider', country: countryCode(ip),
-      isp: asnOrg(ip), lang: browserLang(req) });
-  }
-
-  if (died) return res.json({ died: true });
-  if (endless) return res.json({ endless: true });
-  if (!ranked) return res.json({ unranked: true });
-  if (admin) return res.json({ excluded: true });
-  if (!req.user?.nickname) return res.json({ needLogin: true });
-  res.json({ best, rank: users.mandriderRankOf(best), improved: ms <= best });
-});
-
-app.get('/api/mandrider-ranks', (req, res) => {
-  const me = req.user ? users.byId(req.user.id) : null;
-  const myMs = me?.mandriderMs ?? 0;
-  res.json({
-    top: users.mandriderRanking(TOP_N),
-    me: myMs > 0 ? { name: me.nickname, ms: myMs, rank: users.mandriderRankOf(myMs) } : null
-  });
-});
 
 app.get('/api/tower-ranks', (req, res) => {
   const top = users.towerRanking(TOP_N);
@@ -1504,7 +1411,6 @@ for (const [path, log] of Object.entries({
   'title-log': modeLogs.title,
   'rename-log': modeLogs.rename,
   'bot-log': modeLogs.bot,
-  'mandrider-log': modeLogs.mandrider
 })) {
   app.get(`/api/admin/${path}`, requireAdmin, (req, res) => {
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));

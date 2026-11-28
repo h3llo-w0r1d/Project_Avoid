@@ -207,37 +207,6 @@
     </div>
   </div>
 
-  <!-- 코인 룰렛 (왼쪽 메뉴 🎰) -->
-  <div id="roulette-modal" class="modal hidden">
-    <div class="modal-card panel">
-      <div class="modal-head">
-        <button id="roulette-odds-btn" class="roul-odds-btn" type="button">🎲 확률표</button>
-        <h2>코인 룰렛</h2>
-        <button id="roulette-close" class="icon-btn" type="button" aria-label="닫기">✕</button>
-      </div>
-      <!-- 확률표(확률표 버튼으로 펼침). 내용은 JS 가 WEIGHTS 로 채운다. -->
-      <div id="roulette-odds" class="roul-odds hidden">
-        <div class="roul-odds-title">당첨 확률</div>
-        <ul id="roulette-odds-list"></ul>
-      </div>
-      <!-- 초 수는 JS 가 SECONDS_PER_SPIN 을 읽어 채운다(숫자를 여기 박으면 어긋난다) -->
-      <p class="board-hint" id="roulette-need"></p>
-      <div class="roulette-wrap">
-        <div class="roulette-pointer"></div>
-        <div class="roulette-wheel" id="roulette-wheel"></div>
-        <div id="roulette-hub" class="roulette-hub"></div>
-      </div>
-      <div id="roulette-result" class="roulette-result"></div>
-      <!-- 1회 / 10회. 횟수가 쌓이면 한 번씩 돌리기가 번거로워서 나눠 뒀다. -->
-      <div class="roul-buttons">
-        <button id="roulette-spin" class="primary" type="button">돌리기</button>
-        <button id="roulette-spin10" class="primary" type="button">10회 돌리기</button>
-      </div>
-      <!-- 광고를 보고 돌리는 황금 룰렛. 확률판이 다르다(GOLD_WEIGHTS). -->
-      <button id="roulette-gold" class="roul-gold" type="button"></button>
-    </div>
-  </div>
-
   <!-- 설정 -->
   <div id="settings-modal" class="modal hidden">
     <div class="modal-card panel settings-card">
@@ -277,7 +246,6 @@
         <button type="button" data-board="time" class="current" data-i18n="rank.tabTime">버티기</button>
         <button type="button" data-board="hardcore" data-i18n="rank.tabHardcore">하드코어</button>
         <button type="button" data-board="tower" data-i18n="menu.tower">탑 오르기</button>
-        <button type="button" data-board="mandrider" data-i18n="rank.tabMandrider">만드라이더</button>
         <button type="button" data-board="plays" data-i18n="rank.tabPlays">판수</button>
         <button type="button" data-board="playtime" data-i18n="rank.tabPlaytime">누적 시간</button>
         <button type="button" data-board="voice" data-i18n="rank.tabVoice">마이크</button>
@@ -448,7 +416,6 @@
     <nav id="side-menu" aria-label="메뉴">
       <button type="button" data-forward="profile-btn"><span class="sm-ico">👤</span><span class="sm-label" data-i18n="menu.profile">프로필</span></button>
       <button type="button" data-forward="char-btn"><span class="sm-ico">🌱</span><span class="sm-label" data-i18n="menu.char">캐릭터</span></button>
-      <button type="button" id="roulette-btn"><span class="sm-ico">🎰</span><span class="sm-label" data-i18n="menu.roulette">룰렛</span></button>
       <button type="button" data-forward="rank-btn"><span class="sm-ico">🏆</span><span class="sm-label" data-i18n="menu.rank">랭킹</span></button>
       <button type="button" data-forward="board-btn"><span class="sm-ico">💬</span><span class="sm-label" data-i18n="menu.community">커뮤니티</span></button>
       <button type="button" id="shop-btn"><span class="sm-ico">🛍️</span><span class="sm-label" data-i18n="menu.shop">상점</span></button>
@@ -531,15 +498,10 @@
     </button>
 
     <!-- 맵보다 주행 기능을 먼저 시험할 수 있게 별도 화면으로 분리한다. -->
-    <a id="mandrider-btn" href="/mandrider.html" aria-label="만드라이더" title="만드라이더 — 화분 카트로 두 바퀴">
-      <span class="mandrider-icon" aria-hidden="true">🪴</span>
-      <span class="mandrider-label">만드라이더 <i>→</i></span>
-    </a>
 
     <!-- 오른쪽 빈 자리에 두는 누적 판수 카드. 이 사이트에서 지금까지 몇 판이
          돌았는지 보여 준다. 숫자는 js/main.js 가 채운다(못 받으면 카드를 숨긴다). -->
     <!-- 판수 카드 위의 투표. 내용은 js/main.js 가 채운다(서버가 안 되면 안 뜬다). -->
-    <aside id="poll-box" class="hidden" aria-label="투표"></aside>
     <aside id="play-count" class="hidden" aria-label="누적 판수">
       <div class="pc-top"><span class="pc-kicker">TOTAL PLAYS</span><span id="play-count-online" class="pc-online hidden"></span></div>
       <div class="pc-num"><span id="play-count-num">0</span><span class="pc-unit">판</span></div>
