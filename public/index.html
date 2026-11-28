@@ -245,7 +245,7 @@
       <nav id="rank-tabs" class="rank-tabs">
         <button type="button" data-board="time" class="current" data-i18n="rank.tabTime">버티기</button>
         <button type="button" data-board="hardcore" data-i18n="rank.tabHardcore">하드코어</button>
-        <button type="button" data-board="tower" data-i18n="menu.tower">탑 오르기</button>
+        <button type="button" data-board="tower" class="hidden" data-i18n="menu.tower">탑 오르기</button>
         <button type="button" data-board="plays" data-i18n="rank.tabPlays">판수</button>
         <button type="button" data-board="playtime" data-i18n="rank.tabPlaytime">누적 시간</button>
         <button type="button" data-board="voice" data-i18n="rank.tabVoice">마이크</button>
@@ -431,7 +431,8 @@
            속불(파선) → 흩어진 불티 → 네 방향의 별
          몸통·껍질·속불은 feTurbulence 로 미세하게 일그러뜨려 손으로 그은
          선처럼 보이게 한다. 정지 필터라 매 프레임 계산하지 않는다. -->
-    <button id="tower-btn" type="button" data-i18n-attr="aria-label:menu.tower;title:menu.tower" aria-label="탑 오르기" title="탑 오르기 — 층을 올라가며 깨기">
+    <!-- 탑 오르기는 잠시 닫아 둔다. 다시 열 때는 여기와 랭킹 탭의 hidden 만 지우면 된다. -->
+    <button id="tower-btn" class="hidden" type="button" data-i18n-attr="aria-label:menu.tower;title:menu.tower" aria-label="탑 오르기" title="탑 오르기 — 층을 올라가며 깨기">
       <svg class="tower-ring" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
           <linearGradient id="towerRing" x1="0.12" y1="0" x2="0.88" y2="1">

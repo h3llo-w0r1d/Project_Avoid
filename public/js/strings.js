@@ -184,7 +184,7 @@ export const STRINGS = {
   'bot.tierNovice': { ko: '초보', en: 'Novice' },
   'bot.tierMid': { ko: '중수', en: 'Skilled' },
   'bot.tierExpert': { ko: '고수', en: 'Expert' },
-  'bot.tierMaster': { ko: '초고수 (발명)', en: 'Master' },
+  'bot.tierMaster': { ko: '초고수', en: 'Master' },
   'bot.tierVeteran': { ko: '고인물', en: 'Veteran' },
 
   // ── 온라인 1v1 ──────────────────────────────────────────────
